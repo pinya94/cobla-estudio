@@ -67,28 +67,7 @@ manifest = [by[k] for k in sorted(by, key=lambda h: re.sub(r"<[^>]+>", "", by[h]
 open(man_p, "wb").write(enc(json.dumps(manifest, ensure_ascii=False).encode()))
 print("piezas en la portada:", len(manifest))
 
-# portada sin títulos en claro + login por descifrado
-idx = re.sub(r'<div class="grid">.*?</div>(\s*<p style="margin-top:16px">)', r'<div class="grid" id="grid"></div>\1', idx, count=1, flags=re.S)
-if 'id="logout"' not in idx:
-    idx = idx.replace('<div class="help">', '<p><a href="#" id="logout" onclick="CPM.forget();location.reload();return false">Salir (olvidar la contraseña en este dispositivo)</a></p>\n  <div class="help">', 1)
-start = idx.rfind("<script>")
-idx = idx[:start] + '''<script src="cpm.js"></script>
-<script>
-const gate=document.getElementById("gate"), home=document.getElementById("home");
-async function show(){
-  let ok=false;
-  if(await CPM.key()){
-    try{ const list=JSON.parse(new TextDecoder().decode(await CPM.fetchDec("pieces.enc"))); document.getElementById("grid").innerHTML=list.join("\\n"); ok=true; }
-    catch(e){ CPM.forget(); }
-  }
-  gate.style.display=ok?"none":""; home.style.display=ok?"":"none";
-}
-document.getElementById("f").onsubmit=async e=>{ e.preventDefault(); const v=document.getElementById("pw").value.trim(); const err=document.getElementById("err");
-  err.textContent="Comprobando…"; if(await CPM.login(v)){ err.textContent=""; show(); } else err.textContent="Contraseña incorrecta"; };
-show();
-</script>
-</body></html>
-'''
-open(idx_p, "w", encoding="utf-8").write(idx)
+# portada: la versión de sistema/web/index.html (sin títulos en claro; las tarjetas salen de pieces.enc)
+shutil.copy(os.path.join(HERE, "..", "web", "index.html"), idx_p)
 shutil.copy(os.path.join(HERE, "..", "web", "cpm.js"), os.path.join(site, "cpm.js"))
 print("ok")

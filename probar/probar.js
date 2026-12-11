@@ -23,12 +23,18 @@ function verovioReady(){
 }
 
 // ---------------------------------------------------------------- helpers
-function guessTimbre(name){
+function guessTimbre(name, perc){
+  if(perc) return "perc";
   const n = (name||"").toLowerCase();
+  if(/timbal|timpan/.test(n)) return "timbal";
+  if(/piano|teclad|keys|órgano|organo|celesta|vibr|marimba|xil/.test(n)) return "piano";
+  if(/guitar|guitarra|banjo|ukelele|mandol/.test(n)) return "guitarra";
+  if(/bajo el|bass guitar|electric bass|baix el/.test(n)) return "bajoe";
+  if(/sax/.test(n)) return "saxo";
   if(/flaut|flute|flabiol|piccolo|flautin|recorder|whistle/.test(n)) return "flauta";
   if(/fagot|bassoon|baix|bajón|bajon/.test(n)) return "fagot";
   if(/tromb|trump|tromp|horn|trompa|tuba|cornet|fliscorn|fiscorn|bombard|brass/.test(n)) return "metal";
-  if(/viol|cello|chelo|guitar|guitarra|harp|arpa|string|cuerda/.test(n)) return "cuerda";
+  if(/viol|cello|chelo|harp|arpa|string|cuerda/.test(n)) return "cuerda";
   if(/contrabaj|contrabaix|double bass|bass|bajo/.test(n)) return "bajo";
   if(/voice|voz|soprano|alto|contralto|bar[ií]ton|choir|coro|cant/.test(n)) return "voz";
   return "lengueta";
@@ -59,8 +65,10 @@ function parseMusicXML(text){
   if(doc.querySelector("parsererror")) throw new Error("El archivo no es un MusicXML válido");
   if(doc.documentElement.nodeName === "score-timewise") throw new Error("MusicXML «timewise» no soportado: expórtalo como partwise (lo normal)");
   const title = (doc.querySelector("work > work-title")?.textContent || doc.querySelector("movement-title")?.textContent || doc.querySelector("credit-words")?.textContent || "Mi partitura").trim();
-  const names = {};
-  doc.querySelectorAll("part-list > score-part").forEach(sp => { names[sp.getAttribute("id")] = (sp.querySelector("part-name")?.textContent || sp.getAttribute("id")).trim(); });
+  const names = {}, unp = {};
+  doc.querySelectorAll("part-list > score-part").forEach(sp => { names[sp.getAttribute("id")] = (sp.querySelector("part-name")?.textContent || sp.getAttribute("id")).trim();
+    sp.querySelectorAll("midi-instrument").forEach(mi => { const u = mi.querySelector("midi-unpitched"); if(u) unp[mi.getAttribute("id")] = +u.textContent - 1; }); });
+  const DISP = {"F4":36,"E4":35,"C5":38,"G5":42,"A5":49,"F5":51,"A4":45,"E5":48,"G4":43,"D5":47,"B4":47};
   const partEls = [...doc.querySelectorAll("score-partwise > part")];
   if(!partEls.length) throw new Error("No hay voces en el archivo");
   const used = new Set();
@@ -68,6 +76,7 @@ function parseMusicXML(text){
   const parts = [];
   partEls.forEach((pe, pi) => {
     const mEls = [...pe.children].filter(e => e.nodeName === "measure");
+    const perc = !!pe.querySelector("unpitched") || !!pe.querySelector('clef > sign') && [...pe.querySelectorAll("clef > sign")].some(x => x.textContent === "percussion");
     let div = 1, fifths = 0, beats = 4, btype = 4, tempo = null;
     const meas = [], notes = [];
     let q0 = 0, voice1 = null;
@@ -98,6 +107,10 @@ function parseMusicXML(text){
           const st = el.querySelector("staff")?.textContent || "1";
           if(voice1 === null && !el.querySelector("rest")) voice1 = st+"/"+v;
           if(el.querySelector("rest")) continue;
+          if(perc){ const u = el.querySelector("unpitched"); if(!u) continue;
+            const ins = el.querySelector("instrument")?.getAttribute("id");
+            const midi = ins && unp[ins] !== undefined ? unp[ins] : (DISP[(u.querySelector("display-step")?.textContent||"C")+(u.querySelector("display-octave")?.textContent||"5")] || 38);
+            local.push({onset, dur, midi, drum: true}); continue; }
           if(voice1 !== null && st+"/"+v !== voice1) continue;
           const p = el.querySelector("pitch"); if(!p) continue;
           const midi = 12*(+p.querySelector("octave").textContent+1) + STEPS[p.querySelector("step").textContent] + Math.round(+(p.querySelector("alter")?.textContent||0));
@@ -112,6 +125,7 @@ function parseMusicXML(text){
       meas.push({cap, key: fifths, beats, btype, tempo: tChange, reh});
       // chords: keep the highest note per onset
       local.sort((a,b)=>a.onset-b.onset || b.midi-a.midi);
+      if(perc){ local.forEach(n => notes.push([q0 + n.onset, n.dur, n.midi, mi+1])); q0 += cap; return; }
       const mono = local.filter((n,i)=> i===0 || Math.abs(n.onset-local[i-1].onset) > 1e-6);
       mono.forEach(n => {
         const s = q0 + n.onset;
@@ -124,7 +138,7 @@ function parseMusicXML(text){
       q0 += cap;
     });
     if(!measures) measures = meas;
-    parts.push({id: slugId(names[pe.getAttribute("id")] || ("Voz "+(pi+1)), used), name: names[pe.getAttribute("id")] || ("Voz "+(pi+1)), xmlId: pe.getAttribute("id"), notes});
+    parts.push({id: slugId(names[pe.getAttribute("id")] || ("Voz "+(pi+1)), used), name: names[pe.getAttribute("id")] || ("Voz "+(pi+1)), xmlId: pe.getAttribute("id"), notes, perc});
   });
   // re-time notes to the first part's measure grid (parts must share it)
   return {title, measures, parts: parts.filter(p => p.notes.length), source: "xml", doc};
@@ -135,8 +149,8 @@ async function parseMIDI(file){
   const midi = new Midi(await file.arrayBuffer());
   const ppq = midi.header.ppq;
   const toQ = t => r12(t/ppq);
-  const tracks = midi.tracks.filter(t => t.notes.length && t.channel !== 9);
-  if(!tracks.length) throw new Error("El MIDI no tiene notas (o solo tiene percusión)");
+  const tracks = midi.tracks.filter(t => t.notes.length);
+  if(!tracks.length) throw new Error("El MIDI no tiene notas");
   let end = 0; tracks.forEach(t => t.notes.forEach(n => end = Math.max(end, toQ(n.ticks + n.durationTicks))));
   const ts = (midi.header.timeSignatures.length ? midi.header.timeSignatures : [{ticks:0, timeSignature:[4,4]}]).map(x => ({q: toQ(x.ticks), n: x.timeSignature[0], d: x.timeSignature[1]})).sort((a,b)=>a.q-b.q);
   const tempos = (midi.header.tempos||[]).map(x => ({q: toQ(x.ticks), bpm: x.bpm})).sort((a,b)=>a.q-b.q);
@@ -154,9 +168,11 @@ async function parseMIDI(file){
   const mOf = s => { let lo = 0; for(let i=0;i<measures.length;i++){ if(measures[i].q0 <= s + 1e-6) lo = i; else break; } return lo+1; };
   const used = new Set();
   const parts = tracks.map((t, i) => {
-    let name = (t.name && t.name.trim()) || (t.instrument && t.instrument.name) || ("Pista "+(i+1));
+    const perc = t.channel === 9 || (t.instrument && t.instrument.percussion);
+    let name = (t.name && t.name.trim()) || (perc ? "Percusión" : (t.instrument && t.instrument.name)) || ("Pista "+(i+1));
     try{ if(/[\u00c0-\u00ff]/.test(name)) name = decodeURIComponent(escape(name)); }catch(e){} // UTF-8 names read as Latin-1
     const ns = t.notes.map(n => ({s: toQ(n.ticks), e: toQ(n.ticks+n.durationTicks), m: n.midi})).sort((a,b)=>a.s-b.s || b.m-a.m);
+    if(perc){ return {id: slugId(name, used), name, perc: true, notes: ns.map(n => [n.s, Math.max(1/12, r12(n.e-n.s)), n.m, mOf(n.s)])}; }
     const mono = ns.filter((n,k)=> k===0 || Math.abs(n.s-ns[k-1].s) > 1e-6);
     const out = [];
     mono.forEach((n,k) => { const next = mono[k+1]; let e = Math.max(n.s + 1/12, n.e); if(next && e > next.s) e = next.s; if(e - n.s >= 1/12 - 1e-9) out.push([n.s, r12(e-n.s), n.m, mOf(n.s)]); });
@@ -176,7 +192,32 @@ function spell(midi, fifths){
   const [st, al] = (fifths < 0 ? fl : sh)[pc];
   return {step: st, alter: al, octave: oct};
 }
+const DRUMPOS = {35:["F",4],36:["F",4],37:["C",5],38:["C",5],40:["C",5],41:["G",4],43:["G",4],45:["A",4],47:["D",5],48:["E",5],50:["F",5],42:["G",5,"x"],44:["D",4,"x"],46:["G",5,"circle-x"],49:["A",5,"x"],57:["A",5,"x"],51:["F",5,"x"],59:["F",5,"x"],53:["F",5,"x"],39:["D",5,"x"],54:["G",5,"x"],56:["G",5,"triangle"]};
+function percXML(model, part){
+  let q0 = 0, prevTs = null, body = "";
+  model.measures.forEach((m, i) => {
+    let x = `<measure number="${i+1}">`; const attrs = [];
+    if(i === 0) attrs.push("<divisions>12</divisions><key><fifths>0</fifths></key>");
+    const tsk = m.beats+"/"+m.btype;
+    if(tsk !== prevTs){ attrs.push(`<time><beats>${m.beats}</beats><beat-type>${m.btype}</beat-type></time>`); prevTs = tsk; }
+    if(i === 0) attrs.push("<clef><sign>percussion</sign></clef>");
+    if(attrs.length) x += "<attributes>"+attrs.join("")+"</attributes>";
+    const cap = Math.round(m.cap*12), start = Math.round(q0*12);
+    const groups = {}; part.notes.forEach(n => { const s = Math.round(n[0]*12); if(s >= start && s < start+cap) (groups[s-start] = groups[s-start] || []).push(n[2]); });
+    const ts = Object.keys(groups).map(Number).sort((a,b)=>a-b); let pos = 0;
+    const rest = t => splitDur(t).forEach(d => { x += `<note><rest/><duration>${d[0]}</duration><type>${d[1]}</type>${d[2]?"<dot/>":""}${d[3]?"<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>":""}</note>`; });
+    if(!ts.length){ x += `<note><rest measure="yes"/><duration>${cap}</duration></note>`; pos = cap; }
+    ts.forEach((s, k) => { if(s > pos) rest(s - pos); const nxt = k+1 < ts.length ? ts[k+1] : cap; const d = splitDur(nxt - s)[0];
+      [...new Set(groups[s])].forEach((mm, j) => { const dp = DRUMPOS[mm] || ["C",5];
+        x += `<note>${j?"<chord/>":""}<unpitched><display-step>${dp[0]}</display-step><display-octave>${dp[1]}</display-octave></unpitched><duration>${d[0]}</duration><type>${d[1]}</type>${d[2]?"<dot/>":""}${d[3]?"<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>":""}<stem>up</stem>${dp[2]?`<notehead>${dp[2]}</notehead>`:""}</note>`; });
+      pos = s + d[0]; });
+    if(pos < cap) rest(cap - pos);
+    body += x + "</measure>"; q0 += m.cap;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><work><work-title>${model.title.replace(/[<&]/g,"")}</work-title></work><part-list><score-part id="P1"><part-name>${part.name.replace(/[<&]/g,"")}</part-name></score-part></part-list><part id="P1">${body}</part></score-partwise>`;
+}
 function voiceXML(model, part){
+  if(part.perc) return percXML(model, part);
   const avg = part.notes.reduce((s,n)=>s+n[2],0)/Math.max(1,part.notes.length);
   const clef = avg < 57 ? '<clef><sign>F</sign><line>4</line></clef>' : '<clef><sign>G</sign><line>2</line></clef>';
   let q0 = 0, prevKey = null, prevTs = null, body = "";
@@ -356,10 +397,11 @@ function buildConfig(model, me){
   const N = model.measures.length;
   const by = {}; model.parts.forEach(p => by[p.id] = onsetsByMeasure(p, N));
   const others = model.parts.filter(p => p.id !== me);
-  const base = [...others].sort((a,b) => avg(a)-avg(b)).slice(0, Math.min(2, Math.max(1, others.length-1))).map(p=>p.id);
+  const pitched = others.filter(p => !p.perc);
+  const base = [...pitched].sort((a,b) => avg(a)-avg(b)).slice(0, Math.min(2, Math.max(1, pitched.length-1))).map(p=>p.id).concat(others.filter(p => p.perc).map(p=>p.id));
   const match = o => { let c = 0; for(let i = 1; i <= N; i++) if(relation(by[me][i], by[o][i])[0]) c++; return c; };
   const mates = others.filter(p => !base.includes(p.id)).map(p => [p.id, match(p.id)]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
-  return model.parts.map(p => ({id: p.id, name: p.name, short: p.name.toLowerCase(), timbre: guessTimbre(p.name),
+  return model.parts.map(p => ({id: p.id, name: p.name, short: p.name.toLowerCase(), timbre: guessTimbre(p.name, p.perc), perc: !!p.perc,
     role: p.id === me ? "yo" : base.includes(p.id) ? "base" : mates.includes(p.id) ? "companeros" : "melodia"}));
 }
 
@@ -396,7 +438,7 @@ async function launch(me){
     window.DATA = {
       config: {title: MODEL.title, me, parts: cfgParts, sections: sections.map(s => ({start: s.start, name: s.name, bpm: s.bpm, beat: s.beat}))},
       measures: MODEL.measures.map((m,i) => ({n: i+1, cap: m.cap, key: m.key})),
-      parts: MODEL.parts.map(p => ({id: p.id, name: p.name, notes: p.notes})),
+      parts: MODEL.parts.map(p => ({id: p.id, name: p.name, notes: p.notes, perc: !!p.perc})),
       analysis: {sections, notes}, boxes: r.boxes, noteX: r.noteX, pageW: r.pageW, pageH: r.pageH,
       voices: Object.fromEntries(MODEL.parts.map(p => [p.id, true])), files: {}
     };
@@ -419,11 +461,12 @@ document.addEventListener("DOMContentLoaded", () => {
   dz.ondragleave = () => dz.classList.remove("over");
   dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if(f) loadFile(f); };
   $("upGo").onclick = () => launch($("upVoice").value);
-  $("demoBtn").onclick = async () => {
-    try{ status("Cargando la pieza de ejemplo…"); const r = await fetch("ejemplo.musicxml"); const b = await r.blob();
-      await loadFile(new File([b], "ejemplo.musicxml"));
-      const v1 = MODEL && MODEL.parts.find(p => /violin_i$/.test(p.id)); if(v1) $("upVoice").value = v1.id; }catch(e){ status("No se ha podido cargar el ejemplo", true); }
-  };
+  document.querySelectorAll("[data-demo]").forEach(bt => bt.onclick = async () => {
+    try{ status("Cargando la pieza de ejemplo…"); const f = bt.dataset.demo; const r = await fetch(f); const b = await r.blob();
+      await loadFile(new File([b], f));
+      const want = bt.dataset.voice && MODEL && MODEL.parts.find(p => p.id === bt.dataset.voice); if(want) $("upVoice").value = want.id;
+      $("upPick").scrollIntoView({behavior: "smooth", block: "center"}); }catch(e){ status("No se ha podido cargar el ejemplo", true); }
+  });
   verovioReady().catch(e => status(e.message, true));
 });
 })();

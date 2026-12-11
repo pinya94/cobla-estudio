@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudia tu voz por fases · gratis</title>
+<meta name="description" content="Sube tu partitura (MIDI o MusicXML), elige tu voz y estudia por fases: escuchar, tocar con corrección por micro y tocar con el resto del grupo. Gratis y sin registro.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eee3;--card:#fffdf8;--ink:#141414;--mute:#5d584f;--soft:#ece5d6;--acc:#ffd43b;--sh:3px 3px 0 var(--ink);--r:8px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:2px solid var(--ink);background:var(--card)}
+.logo{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.logo i{font-style:normal;background:var(--acc);border:2px solid var(--ink);border-radius:5px;padding:0 5px;margin-left:4px}
+.bar .by{margin-left:auto;font-size:13px;color:var(--mute)}
+.wrap{max-width:1080px;margin:0 auto;padding:34px 20px 50px}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+h1{font-size:44px;line-height:1.02;margin:0 0 14px;text-transform:uppercase;letter-spacing:-.01em}
+h1 .mark{background:var(--acc);border:2px solid var(--ink);border-radius:8px;padding:0 8px;box-shadow:var(--sh);display:inline-block;margin-top:6px}
+.lead{font-size:18px;color:var(--mute);max-width:560px;margin:0 0 22px}
+.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;color:var(--ink);text-decoration:none;cursor:pointer;
+  border:2px solid var(--ink);border-radius:var(--r);padding:12px 18px;background:var(--card);box-shadow:var(--sh);transition:transform .06s,box-shadow .06s}
+.btn:hover,button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active,button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary,button.primary{background:var(--acc)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:34px 0 8px}
+@media (max-width:860px){.steps{grid-template-columns:repeat(2,1fr)}}
+.step{border:2px solid var(--ink);border-radius:var(--r);background:var(--card);padding:12px;box-shadow:var(--sh)}
+.step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:5px;background:var(--ink);color:var(--acc);font-size:13px;margin-bottom:6px}
+.step strong{display:block;font-size:14px;text-transform:uppercase}
+.step span{font-size:13px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+@media (max-width:860px){.facts{grid-template-columns:1fr}}
+.facts div{border-top:2px solid var(--ink);padding-top:10px}
+.facts b{display:block;text-transform:uppercase;font-size:14px}
+.facts span{font-size:14px;color:var(--mute)}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:20px;box-shadow:5px 5px 0 var(--ink)}
+.panel h2{margin:0 0 6px;font-size:18px;text-transform:uppercase}
+.panel p{margin:0 0 12px;color:var(--mute);font-size:14px}
+input{font:inherit;width:100%;padding:11px 12px;border:2px solid var(--ink);border-radius:var(--r);margin:0 0 10px;background:#fff}
+.panel button{width:100%}
+.err{color:#c62828;font-size:14px;min-height:20px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.piece{display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:16px;text-decoration:none;box-shadow:var(--sh);transition:transform .06s,box-shadow .06s}
+.piece:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink);background:#fff}
+.piece b{font-size:17px;text-transform:uppercase;line-height:1.15}
+.piece span{color:var(--mute);font-size:14px}
+.piece small{color:var(--mute);font-size:12.5px}
+.piece em{font-size:12.5px;font-style:normal;background:var(--soft);border-radius:4px;padding:1px 5px;align-self:flex-start}
+.homehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.homehead h1{font-size:34px;margin:0}
+.help{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:14px 16px;margin-top:26px;font-size:14px;color:var(--mute)}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+footer{border-top:2px solid var(--ink);padding:16px 20px;font-size:13px;color:var(--mute);text-align:center}
+</style></head><body>
+<div class="bar"><span class="logo">Estudia tu voz <i>gratis</i></span><span class="by">un proyecto de Consigue tu algo gratis</span></div>
+
+<div id="gate" class="wrap" style="display:none">
+  <div class="hero">
+    <div>
+      <h1>Practica tu voz<br><span class="mark">por fases</span></h1>
+      <p class="lead">Sube tu partitura, elige tu instrumento y estudia como en un ensayo: primero escuchas, luego tocas mientras el micro te corrige y al final tocas con todo el grupo sonando.</p>
+      <div class="ctas"><a class="btn primary" href="probar/index.html">Probar con tu partitura →</a><span class="small">MIDI o MusicXML · 3 piezas de ejemplo · sin registro</span></div>
+    </div>
+    <div class="panel">
+      <h2>¿Eres de la cobla?</h2>
+      <p>Entra con la contraseña del grupo para estudiar nuestras piezas.</p>
+      <form id="f"><input id="pw" type="password" placeholder="Contraseña del grupo" autocomplete="current-password"><button class="primary">Entrar</button></form>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><b>1</b><strong>Escucha</strong><span>Suena solo tu voz y la línea roja te guía.</span></div>
+    <div class="step"><b>2</b><strong>Tú solo</strong><span>Tocas lento con metrónomo; el micro te corrige.</span></div>
+    <div class="step"><b>3</b><strong>Con la base</strong><span>Bajo y percusión para no correr ni frenar.</span></div>
+    <div class="step"><b>4</b><strong>Compañeros</strong><span>Las voces con las que más cuadras.</span></div>
+    <div class="step"><b>5</b><strong>Todo el grupo</strong><span>Suena todo menos tú. Como en el ensayo.</span></div>
+  </div>
+  <div class="facts">
+    <div><b>Cualquier instrumento</b><span>Viento, cuerda, voz, piano, bajo… y percusión (corrige solo el ritmo).</span></div>
+    <div><b>Tu afinación</b><span>La = 415, 440, 442… o deja que la app detecte la de tu instrumento.</span></div>
+    <div><b>Privado</b><span>Tu partitura no sale de tu navegador: no se sube a ningún servidor.</span></div>
+  </div>
+</div>
+
+<div id="home" class="wrap" style="display:none">
+  <div class="homehead"><div><h1>Piezas de la cobla</h1><span class="small">Elige una pieza, elige tu voz y estudia por fases. Usa auriculares cuando la app te escuche.</span></div>
+    <a class="btn" href="probar/index.html">Estudiar otra partitura →</a></div>
+  <div class="grid" id="grid"></div>
+  <div class="help"><b>Cómo funciona:</b> 1 · escuchas tu voz → 2 · la tocas tú solo y lento (la app te corrige) → 3 · con la base → 4 · con tus compañeros → 5 · con todo el grupo menos tú. Toca un compás de la partitura para repetir ese trozo en bucle. Cada pieza tiene tu PDF anotado (con quién vas, entradas y pasajes difíciles). Las partituras se han convertido automáticamente desde los PDF: si ves algún compás raro, avisa.</div>
+  <div class="links"><a href="#" id="logout" class="small" onclick="CPM.forget();location.reload();return false">Salir (olvidar la contraseña en este dispositivo)</a></div>
+</div>
+<footer>Gratis · hecho con cariño para músicos que estudian solos · Consigue tu algo gratis</footer>
+<script src="cpm.js"></script>
+<script>
+const gate=document.getElementById("gate"), home=document.getElementById("home");
+async function show(){
+  let ok=false;
+  if(await CPM.key()){
+    try{ const list=JSON.parse(new TextDecoder().decode(await CPM.fetchDec("pieces.enc"))); document.getElementById("grid").innerHTML=list.join("\n"); ok=true; }
+    catch(e){ CPM.forget(); }
+  }
+  gate.style.display=ok?"none":""; home.style.display=ok?"":"none";
+}
+document.getElementById("f").onsubmit=async e=>{ e.preventDefault(); const v=document.getElementById("pw").value.trim(); const err=document.getElementById("err");
+  err.textContent="Comprobando…"; if(await CPM.login(v)){ err.textContent=""; show(); } else err.textContent="Contraseña incorrecta"; };
+show();
+</script>
+</body></html>

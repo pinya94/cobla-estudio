@@ -4,90 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio de partitura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f3ee;--card:#fff;--ink:#1f1d1a;--mute:#6f6a62;--line:#e4ded4;--acc:#b5462b;--ok:#2f9e5b;--warn:#e0a100;--bad:#d63b3b;--t1:#1f6fd1;--tb:#1a9a4a;--tr:#8a3fc7;--fl:#0e9aa7;--fg:#9a5b1a}
+:root{--bg:#f3eee3;--card:#fffdf8;--ink:#141414;--mute:#5d584f;--soft:#ece5d6;--line:#141414;--acc:#ffd43b;--acc-ink:#141414;--ok:#2ba55e;--warn:#e9a400;--bad:#e5484d;--sh:3px 3px 0 var(--ink);--r:8px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-h1{font-size:16px;margin:0 8px 0 0;white-space:nowrap}
-h1 small{display:block;font-weight:400;color:var(--mute);font-size:12px}
-select,button,input{font:inherit}
-select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:260px}
-button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;touch-action:manipulation}
-button:hover{border-color:#cfc6b8}
-button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;min-width:110px}
-button.on{background:#1f1d1a;color:#fff;border-color:#1f1d1a}
-.phases{display:flex;gap:6px;flex-wrap:wrap}
-.phase{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px}
-.phase b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#eee;font-size:12px}
-.phase.sel{border-color:var(--acc);box-shadow:0 0 0 2px #b5462b33}
-.phase.sel b{background:var(--acc);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+select,button,input{font:inherit;color:inherit}
+button,select{border:2px solid var(--ink);background:var(--card);border-radius:var(--r);padding:8px 13px;cursor:pointer;box-shadow:var(--sh);transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+button:hover,select:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+button.primary{background:var(--acc);font-weight:700;min-width:130px}
+button.on{background:var(--ink);color:var(--acc)}
+select{max-width:260px;font-weight:500}
+input[type=range]{accent-color:var(--ink)}
+.hdr{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--ink)}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:10px 16px}
+.hrow.ctrls{border-top:2px solid var(--ink);background:var(--bg)}
+.back{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--ink);border-radius:var(--r);text-decoration:none;font-weight:700;box-shadow:var(--sh);background:var(--card)}
+.ttlwrap{margin-right:auto;min-width:0}
+h1{font-size:18px;margin:0;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttlwrap small{display:block;color:var(--mute);font-size:12.5px}
+.sel{display:flex;align-items:center;gap:6px}
+.sel label,.tempo label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.chip{padding:6px 11px;font-size:13px;font-weight:700;background:var(--acc)}
+.phases{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
+.phase{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 6px;border-radius:var(--r);border:2px solid var(--ink);background:var(--card);cursor:pointer;font-size:13.5px;font-weight:500}
+.phase b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:var(--soft);font-size:12px}
+.phase.sel{background:var(--acc);box-shadow:var(--sh)}
+.phase.sel b{background:var(--ink);color:var(--acc)}
 .phase.done b{background:var(--ok);color:#fff}
 .tempo{display:flex;align-items:center;gap:8px}
-.tempo input{width:130px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:14px}
+.tempo input{width:100px}
+@media (min-width:1001px){.hrow.ctrls{flex-wrap:nowrap}.phases{flex-wrap:nowrap}}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
 @media (max-width:1000px){main{grid-template-columns:1fr}}
-.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;position:relative}
+.sheet{background:#fff;border:2px solid var(--ink);border-radius:var(--r);padding:8px;position:relative;box-shadow:4px 4px 0 var(--ink)}
 .pagewrap{position:relative;width:100%}
 .pagewrap img{width:100%;display:block;user-select:none;-webkit-user-drag:none}
 .pagewrap canvas{position:absolute;inset:0;width:100%;height:100%}
-.pagenav{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 8px;color:var(--mute);font-size:13px}
-aside{display:flex;flex-direction:column;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.card h2{font-size:14px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
-.big{font-size:30px;font-weight:700}
+.pagenav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 8px;color:var(--mute);font-size:13px;text-align:center}
+.pagenav button{padding:5px 11px}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:13px 15px;box-shadow:var(--sh)}
+.card h2{font-size:12px;margin:0 0 9px;text-transform:uppercase;letter-spacing:.08em;display:inline-block;background:var(--acc);padding:2px 7px;border:2px solid var(--ink);border-radius:5px}
+.big{font-size:34px;font-weight:700;line-height:1}
 .instr{font-size:14px}
-.notes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
-.notes li{padding:6px 8px;border-left:4px solid #999;background:#faf8f5;border-radius:6px;font-size:13.5px;cursor:pointer}
+.notes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px;max-height:320px;overflow:auto}
+.notes li{padding:7px 9px;border:2px solid var(--ink);border-left-width:7px;background:#fff;border-radius:6px;font-size:13.5px;cursor:pointer}
 .notes li .m{font-weight:700;margin-right:6px}
-.k-entrada{border-color:var(--bad)!important}.k-dificil{border-color:var(--warn)!important}.k-solo{border-color:var(--bad)!important}
-.k-propia{border-color:#777!important}
-.fb{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto;font-size:13.5px}
-.fb li{padding:5px 8px;border-radius:6px;cursor:pointer}
-.fb .bad{background:#fdecec}.fb .warn{background:#fff6dc}.fb .ok{background:#e9f7ef}
+.k-entrada{border-left-color:var(--bad)!important}.k-dificil{border-left-color:var(--warn)!important}.k-solo{border-left-color:var(--bad)!important}
+.k-propia{border-left-color:#8a8378!important}
+.fb{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;font-size:13.5px}
+.fb li{padding:6px 9px;border-radius:6px;cursor:pointer;border:2px solid var(--ink)}
+.fb .bad{background:#fde3e3}.fb .warn{background:#fff1c7}.fb .ok{background:#ddf3e5}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pill{font-size:12px;padding:2px 8px;border-radius:999px;background:#eee}
-.meter{height:10px;background:#eee;border-radius:6px;overflow:hidden}
+.pill{font-size:12px;padding:1px 7px;border-radius:5px;border:1.5px solid var(--ink);background:#eee;font-weight:500}
+.meter{height:12px;background:var(--soft);border:2px solid var(--ink);border-radius:6px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--ok);width:0}
-.mix{display:grid;grid-template-columns:110px 1fr 40px;gap:6px 10px;align-items:center;font-size:13.5px}
+.mix{display:grid;grid-template-columns:130px 1fr 40px;gap:6px 10px;align-items:center;font-size:13.5px}
 .mix input{width:100%}
-dialog{border:none;border-radius:16px;max-width:560px;width:92%;padding:18px 20px;box-shadow:0 20px 60px #0004}
-dialog::backdrop{background:#0005}
+dialog{border:2px solid var(--ink);border-radius:12px;max-width:600px;width:94%;padding:18px 20px;box-shadow:6px 6px 0 var(--ink);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#14141466}
+dialog h3{margin:0 0 12px;text-transform:uppercase;letter-spacing:.03em}
+dialog h4{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+dialog input[type=number]{width:90px;border:2px solid var(--ink);border-radius:var(--r);padding:7px 9px;background:#fff}
 .status{font-size:13px;color:var(--mute)}
 .loopinfo{font-size:13px}
-.miclvl{width:80px;height:8px;background:#eee;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle}
+.loopinfo button{padding:3px 8px;font-size:12px;box-shadow:2px 2px 0 var(--ink)}
+.miclvl{width:90px;height:10px;background:var(--soft);border:2px solid var(--ink);border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle}
 .miclvl i{display:block;height:100%;background:var(--ok);width:0}
 .hint{font-size:12.5px;color:var(--mute)}
 </style>
 </head>
 <body>
-<header>
-  <a href="../index.html" style="text-decoration:none;font-size:20px" title="Todas las piezas">◀</a>
-  <h1 id="ttl">Partitura<small id="sub">estudio progresivo</small></h1>
-  <select id="vozSel" aria-label="Tu voz" title="Tu voz"></select>
-  <select id="secSel" aria-label="Sección"></select>
-  <div class="phases" id="phases"></div>
-  <div class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="110" step="5" value="60"><b id="tempoLbl">60%</b></div>
-  <button class="primary" id="playBtn">▶ Empezar</button>
-  <button id="loopBtn" title="Repetir el tramo en bucle">🔁 Bucle</button>
-  <button id="setBtn">⚙ Ajustes</button>
+<header class="hdr">
+  <div class="hrow">
+    <a class="back" href="../index.html" title="Inicio">←</a>
+    <div class="ttlwrap"><h1 id="ttl">Partitura</h1><small id="sub">estudio por fases</small></div>
+    <div class="sel"><label for="vozSel">Voz</label><select id="vozSel"></select></div>
+    <div class="sel"><label for="secSel">Sección</label><select id="secSel"></select></div>
+    <button class="chip" id="tunChip" title="Afinación de referencia">La = 440 Hz</button>
+  </div>
+  <div class="hrow ctrls">
+    <div class="phases" id="phases"></div>
+    <div class="tempo"><label for="tempo">Tempo</label><input type="range" id="tempo" min="40" max="110" step="5" value="60"><b id="tempoLbl">60%</b></div>
+    <button id="loopBtn" title="Repetir el tramo en bucle">Bucle</button>
+    <button id="setBtn">Ajustes</button>
+    <button class="primary" id="playBtn">▶ Empezar</button>
+  </div>
 </header>
 <main>
   <section class="sheet">
-    <div class="pagenav"><button id="prevPg">◀</button><span id="pgLbl">Página 1 / 3 · toca un compás para empezar ahí; toca otro para marcar el final del tramo</span><button id="nextPg">▶</button></div>
+    <div class="pagenav"><button id="prevPg" title="Página anterior">◀</button><span id="pgLbl">Página 1</span><button id="nextPg" title="Página siguiente">▶</button></div>
     <div class="pagewrap" id="pagewrap"><img id="pgImg" alt="Partitura"><canvas id="ov"></canvas></div>
   </section>
   <aside>
     <div class="card">
       <h2 id="phaseTitle">Fase</h2>
       <div class="instr" id="phaseInstr"></div>
-      <div class="row" style="margin-top:8px"><span class="loopinfo" id="loopInfo"></span></div>
-      <div class="row" style="margin-top:6px"><span class="status" id="status">Listo.</span> <span class="miclvl" title="Nivel del micro"><i id="micLvl"></i></span></div>
+      <div class="row" style="margin-top:9px"><span class="loopinfo" id="loopInfo"></span></div>
+      <div class="row" style="margin-top:7px"><span class="status" id="status">Listo.</span> <span class="miclvl" title="Nivel del micro"><i id="micLvl"></i></span></div>
     </div>
     <div class="card" id="resCard" style="display:none">
-      <h2>Resultado del último intento</h2>
+      <h2>Último intento</h2>
       <div class="row"><span class="big" id="score">–</span><span class="hint" id="scoreHint"></span></div>
-      <div class="meter" style="margin:6px 0 10px"><i id="scoreBar"></i></div>
+      <div class="meter" style="margin:8px 0 10px"><i id="scoreBar"></i></div>
       <ul class="fb" id="fb"></ul>
     </div>
     <div class="card">
@@ -107,19 +131,27 @@ dialog::backdrop{background:#0005}
 </main>
 
 <dialog id="settings">
-  <h3 style="margin-top:0">Ajustes</h3>
+  <h3>Ajustes</h3>
+  <h4>Afinación</h4>
+  <div class="row">La4 =
+    <select id="a4Sel"><option value="415">415 Hz (barroco)</option><option value="430">430 Hz</option><option value="432">432 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="440">440 Hz (estándar)</option><option value="441">441 Hz</option><option value="442">442 Hz (orquesta)</option><option value="443">443 Hz</option><option value="444">444 Hz</option><option value="446">446 Hz</option><option value="custom">Otra…</option></select>
+    <input type="number" id="a4Num" min="380" max="480" step="0.5" value="440"> Hz
+    <button id="a4Det">Detectar mi afinación</button></div>
+  <p class="hint" id="a4Hint">La música suena y el micro corrige respecto a esta afinación. «Detectar»: toca una nota larga y estable durante 3 segundos con tu instrumento afinado.</p>
+  <h4>Mezcla</h4>
   <div class="mix" id="mixer"></div>
-  <hr style="border:none;border-top:1px solid #eee;margin:14px 0">
+  <h4>Opciones</h4>
   <div class="row"><label><input type="checkbox" id="clickChk" checked> Metrónomo</label>
   <label><input type="checkbox" id="countChk" checked> Compás de entrada (cuenta)</label>
   <label><input type="checkbox" id="octChk" checked> No contar errores de octava</label></div>
-  <div class="row" style="margin-top:10px">Transposición del micro:
+  <h4>Micro</h4>
+  <div class="row">Transposición:
     <select id="transSel"></select><span class="hint">Si tu instrumento suena distinto a lo escrito.</span></div>
-  <div class="row" style="margin-top:10px">Retardo del micro: <b id="latLbl">120 ms</b>
+  <div class="row" style="margin-top:10px">Retardo: <b id="latLbl">120 ms</b>
     <input type="range" id="lat" min="0" max="400" step="10" value="120">
     <button id="calBtn">Calibrar</button></div>
   <p class="hint">Calibrar: suenan 6 golpes; toca una nota corta justo con cada golpe. Usa <b>auriculares</b> siempre que uses el micro, para que la app no se oiga a sí misma.</p>
-  <div class="row" style="justify-content:flex-end"><button id="closeSet" class="primary">Hecho</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button id="closeSet" class="primary">Hecho</button></div>
 </dialog>
 
 <!--LOADER-->
@@ -199,13 +231,13 @@ function initUI(){
     if(!(S.sec<SECTIONS.length) || !has(S.sec)){ const f=SECTIONS.findIndex((s,i)=>has(i)); S.sec= f<0?0:f; } }
   CFG.parts.filter(p=>DATA.voices[p.id]).forEach(p=>{ const o=document.createElement("option"); o.value=p.id; o.textContent="Mi voz: "+p.name; $("vozSel").appendChild(o); });
   $("vozSel").value=ME; $("vozSel").onchange=e=>{ location.search="?v="+e.target.value; };
-  $("dl").innerHTML=`<button data-f="pdf/${ME}.pdf">📄 PDF anotado</button> <button data-f="${DATA.files.xml}">🎼 MusicXML</button> <button data-f="${DATA.files.mid}">🎹 MIDI</button>`;
+  $("dl").innerHTML=`<button data-f="pdf/${ME}.pdf">PDF anotado</button> <button data-f="${DATA.files.xml}">MusicXML</button> <button data-f="${DATA.files.mid}">MIDI</button>`;
   $("dl").querySelectorAll("button").forEach(bt=>bt.onclick=()=>CPM.download(bt.dataset.f));
   $("ttl").firstChild.textContent=CFG.title; $("sub").textContent=(CFG.parts.find(p=>p.id===ME)||{}).name+" · estudio progresivo";
   SECTIONS.forEach((s,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=`${i+1}. ${s.name} (c.${C(s.start)}-${C(s.end)})`; $("secSel").appendChild(o); });
   $("secSel").value=S.sec;
   $("secSel").onchange=()=>{ S.sec=+$("secSel").value; store.set("sec",S.sec); S.from=null;S.to=null; S.results={}; gotoMeasure(SECTIONS[S.sec].start); refresh(); };
-  PHASES.forEach((p,i)=>{ const b=document.createElement("div"); b.className="phase"; b.innerHTML=`<b>${i+1}</b>${p.t}`; b.onclick=()=>setPhase(i); $("phases").appendChild(b); });
+  PHASES.forEach((p,i)=>{ const b=document.createElement("div"); b.className="phase"; b.innerHTML=`<b>${i+1}</b>${["Escuchar","Tú solo","Con la base","Compañeros","Todo el grupo"][i]||p.t}`; b.title=p.t; b.onclick=()=>setPhase(i); $("phases").appendChild(b); });
   $("tempo").oninput=()=>{ S.tempo=+$("tempo").value; $("tempoLbl").textContent=S.tempo+"%"; };
   $("playBtn").onclick=()=> S.playing? stop(true) : start();
   $("loopBtn").onclick=()=>{ S.loop=!S.loop; $("loopBtn").classList.toggle("on",S.loop); };
@@ -221,6 +253,11 @@ function initUI(){
   $("lat").value=S.latency; $("latLbl").textContent=S.latency+" ms";
   $("lat").oninput=e=>{S.latency=+e.target.value; $("latLbl").textContent=S.latency+" ms"; store.set("lat",S.latency);};
   $("calBtn").onclick=calibrate;
+  setA4(A4);
+  $("a4Sel").onchange=e=>{ if(e.target.value!=="custom") setA4(e.target.value); else $("a4Num").focus(); };
+  $("a4Num").onchange=e=>setA4(e.target.value);
+  $("a4Det").onclick=detectA4;
+  $("tunChip").onclick=()=>{ buildMixer(); $("settings").showModal(); };
   ov.addEventListener("click", onSheetClick);
   window.addEventListener("resize", draw);
   setPhase(S.phase);
@@ -339,6 +376,10 @@ function timeline(a,b){ // returns measure start times (s, relative) and end
 // ---------- audio ----------
 let AC=null, master=null;
 function ensureAudio(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=0.6; master.connect(AC.destination);} if(AC.state==="suspended") AC.resume(); }
+let A4=440; try{ A4=+localStorage.getItem("cpm_a4")||440; }catch(e){}
+function setA4(v){ v=Math.max(380,Math.min(480,Math.round((+v||440)*10)/10)); A4=v; try{ localStorage.setItem("cpm_a4",v); }catch(e){}
+  const presets=[...$("a4Sel").options].map(o=>o.value); $("a4Sel").value= presets.includes(String(v))? String(v) : "custom"; $("a4Num").value=v;
+  $("tunChip").textContent="La = "+v+" Hz"; }
 const TIMBRES = {
   flauta:{type:"triangle", f:5000, q:0.7, g:0.18, att:0.01},
   lengueta:{type:"sawtooth", f:2200, q:3, g:0.10, att:0.015},
@@ -346,19 +387,44 @@ const TIMBRES = {
   metal:{type:"sawtooth", f:1100, q:1, g:0.10, att:0.04},
   cuerda:{type:"sawtooth", f:1800, q:0.8, g:0.09, att:0.03},
   voz:{type:"triangle", f:2500, q:1, g:0.16, att:0.05},
-  bajo:{type:"triangle", f:700, q:1, g:0.2, att:0.01}
+  bajo:{type:"triangle", f:700, q:1, g:0.2, att:0.01},
+  bajoe:{type:"triangle", f:900, q:1, g:0.26, att:0.005, dec:0.7},
+  saxo:{type:"square", f:1900, q:1.4, g:0.065, att:0.03},
+  piano:{type:"triangle", f:4200, q:0.7, g:0.17, att:0.004, dec:1.1},
+  guitarra:{type:"sawtooth", f:2600, q:1, g:0.07, att:0.004, dec:0.7},
+  timbal:{type:"sine", f:1800, q:0.5, g:0.38, att:0.004, dec:0.8}
 };
+const PERC={}; DATA.parts.forEach(p=>{ if(p.perc) PERC[p.id]=true; });
+let NOISE=null;
+function noiseBuf(){ if(!NOISE){ NOISE=AC.createBuffer(1,AC.sampleRate*1.5,AC.sampleRate); const d=NOISE.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; } return NOISE; }
+function drum(midi, t, vol){
+  const out=AC.createGain(); out.connect(master); out.gain.value=vol;
+  const env=(node,peak,dur)=>{ const g=AC.createGain(); g.gain.setValueAtTime(peak,t); g.gain.exponentialRampToValueAtTime(0.0008,t+dur); node.connect(g); g.connect(out); return dur; };
+  const noise=(type,freq,q,peak,dur)=>{ const s=AC.createBufferSource(); s.buffer=noiseBuf(); const f=AC.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q; s.connect(f); env(f,peak,dur); s.start(t); s.stop(t+dur+0.02); };
+  const tone=(f0,f1,peak,dur,type="sine")=>{ const o=AC.createOscillator(); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur*0.8); env(o,peak,dur); o.start(t); o.stop(t+dur+0.02); };
+  if(midi===35||midi===36){ tone(140,45,0.9,0.28); noise("lowpass",900,1,0.08,0.03); }
+  else if(midi===38||midi===40||midi===37){ noise("bandpass",1900,0.8,0.45,0.17); tone(220,160,0.25,0.08,"triangle"); }
+  else if(midi===42||midi===44){ noise("highpass",7500,0.7,0.22,0.05); }
+  else if(midi===46){ noise("highpass",7000,0.7,0.2,0.32); }
+  else if(midi===49||midi===57||midi===52||midi===55){ noise("highpass",4200,0.5,0.28,1.1); }
+  else if(midi===51||midi===59||midi===53){ noise("bandpass",5200,1.5,0.18,0.45); tone(620,600,0.03,0.4,"square"); }
+  else if(midi>=41&&midi<=50){ const f={41:85,43:100,45:118,47:140,48:165,50:190}[midi]||120; tone(f*1.3,f,0.7,0.32); }
+  else { noise("bandpass",3500,2,0.3,0.12); }
+}
 const TIMBRE = {}; CFG.parts.forEach(p=>TIMBRE[p.id]=Object.assign({}, TIMBRES[p.timbre]||TIMBRES.lengueta));
 if(TIMBRE[ME]) TIMBRE[ME].g*=1.2;
 function playNote(part, midi, t, d, vol){
-  const tb=TIMBRE[part]; const f=440*Math.pow(2,(midi-69)/12);
+  if(PERC[part]) return drum(midi, t, vol);
+  const tb=TIMBRE[part]; const f=A4*Math.pow(2,(midi-69)/12);
   const o=AC.createOscillator(); o.type=tb.type; o.frequency.value=f;
   const lfo=AC.createOscillator(), lg=AC.createGain(); lfo.frequency.value=5.2; lg.gain.value=f*0.004; lfo.connect(lg); lg.connect(o.frequency);
   const fl=AC.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value=tb.f; fl.Q.value=tb.q;
   const g=AC.createGain(); const peak=tb.g*vol; const dd=Math.max(0.05,d*0.92);
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+tb.att); g.gain.setValueAtTime(peak*0.85,t+Math.max(tb.att,dd-0.04)); g.gain.linearRampToValueAtTime(0,t+dd);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+tb.att);
+  if(tb.dec){ lg.gain.value=0; g.gain.setTargetAtTime(0,t+tb.att,tb.dec/3); g.gain.setTargetAtTime(0,t+dd,0.012); }
+  else { g.gain.setValueAtTime(peak*0.85,t+Math.max(tb.att,dd-0.04)); g.gain.linearRampToValueAtTime(0,t+dd); }
   o.connect(fl); fl.connect(g); g.connect(master);
-  o.start(t); lfo.start(t); o.stop(t+dd+0.02); lfo.stop(t+dd+0.02);
+  o.start(t); lfo.start(t); o.stop(t+dd+0.08); lfo.stop(t+dd+0.08);
 }
 function click(t, accent, vol=1){
   const o=AC.createOscillator(), g=AC.createGain(); o.frequency.value=accent?1600:1000;
@@ -388,7 +454,7 @@ async function start(){
   countLen = S.countIn? nb*beatS : 0;
   startAt=AC.currentTime+0.25+countLen;
   if(S.countIn) for(let k=0;k<nb;k++) click(startAt-countLen+k*beatS, k===0, 1);
-  S.playing=true; $("playBtn").textContent="⏹ Parar"; $("status").textContent= p.mic? "Escuchando… toca con la cuenta." : "Reproduciendo…";
+  S.playing=true; $("playBtn").textContent="■ Parar"; $("status").textContent= p.mic? "Escuchando… toca con la cuenta." : "Reproduciendo…";
   micFrames=[]; S.results={};
   sched=setInterval(tick,25); tick();
   rafId=requestAnimationFrame(follow);
@@ -428,16 +494,18 @@ async function startMic(){
   if(micOn) return true;
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src=AC.createMediaStreamSource(stream); analyser=AC.createAnalyser(); analyser.fftSize=2048; src.connect(analyser);
+    const src=AC.createMediaStreamSource(stream); analyser=AC.createAnalyser(); analyser.fftSize=4096; src.connect(analyser);
     micBuf=new Float32Array(analyser.fftSize); micOn=true; return true;
   }catch(e){ console.warn(e); return false; }
 }
 function detectPitch(buf, sr){
   let rms=0; for(let i=0;i<buf.length;i++) rms+=buf[i]*buf[i]; rms=Math.sqrt(rms/buf.length);
   if(rms<0.01) return {rms, f:0};
-  // YIN-style difference function
+  // decimate by 2 (pitch range 38–1400 Hz) and run a YIN-style difference function
+  const n2=buf.length>>1; const db=new Float32Array(n2); for(let i=0;i<n2;i++) db[i]=(buf[2*i]+buf[2*i+1])*0.5;
+  buf=db; sr=sr/2;
   const half=buf.length>>1, d=new Float32Array(half);
-  const minLag=Math.floor(sr/1400), maxLag=Math.min(half-1, Math.floor(sr/60));
+  const minLag=Math.floor(sr/1400), maxLag=Math.min(half-1, Math.floor(sr/38));
   for(let lag=minLag;lag<=maxLag;lag++){ let s=0; for(let i=0;i<half;i++){ const x=buf[i]-buf[i+lag]; s+=x*x; } d[lag]=s; }
   let run=0; const cm=new Float32Array(half);
   for(let lag=1;lag<=maxLag;lag++){ run+=d[lag]||0; cm[lag]= lag<minLag?1: (d[lag]*lag/(run||1)); }
@@ -451,15 +519,34 @@ function sampleMic(){
   const {rms,f}=detectPitch(micBuf, AC.sampleRate);
   const lvl=Math.min(1,rms*8); $("micLvl").style.width=(lvl*100)+"%";
   const t=AC.currentTime - S.latency/1000 - (analyser.fftSize/AC.sampleRate)/2 - startAt;
-  micFrames.push({t, rms, m: f? 69+12*Math.log2(f/440) : null});
+  micFrames.push({t, rms, m: f? 69+12*Math.log2(f/A4) : null});
 }
 const NN=["Do","Do#","Re","Mi♭","Mi","Fa","Fa#","Sol","Sol#","La","Si♭","Si"];
+const DRUMNAME={35:"bombo",36:"bombo",37:"caja",38:"caja",40:"caja",42:"charles",44:"charles",46:"charles abierto",49:"plato",57:"plato",51:"ride",59:"ride",41:"tom",43:"tom",45:"tom",47:"tom",48:"tom",50:"tom"};
 function evaluate(){
-  const [a,b]=runRange; const notes=PARTS[ME].notes.filter(x=>x[3]>=a&&x[3]<=b);
+  const [a,b]=runRange; let notes=PARTS[ME].notes.filter(x=>x[3]>=a&&x[3]<=b);
   if(!notes.length){ $("status").textContent="En este tramo no tocas: elige otro."; return; }
   const per={}; const fb=[]; let pts=0;
   const noise = micFrames.filter(f=>f.t<-0.1).map(f=>f.rms); const floor = noise.length? noise.sort((x,y)=>x-y)[Math.floor(noise.length/2)] : 0.01;
   const thr=Math.max(0.015, floor*2.5);
+  if(PERC[ME]){
+    // percussion: only timing. Detect attacks (sudden rises of level) and match them to the written hits
+    const ons=[]; let last=-9;
+    micFrames.forEach((f,i)=>{ const prev=micFrames.slice(Math.max(0,i-4),i).map(x=>x.rms); const lo=prev.length? Math.min(...prev) : 0;
+      if(f.rms>thr && f.rms>lo*1.8 && f.t-last>0.06){ ons.push(f.t); last=f.t; } });
+    const hits=[]; notes.forEach(n=>{ const h=hits[hits.length-1]; if(h && Math.abs(h[0]-n[0])<1e-6) h.push(n); else hits.push([n[0],n]); });
+    hits.forEach(h=>{ const n=h[1], mn=n[3]; const t0=S.st[mn]+(h[0]-M[mn-1].q0)*spq(mn);
+      let best=null; ons.forEach(o=>{ if(best===null || Math.abs(o-t0)<Math.abs(best-t0)) best=o; });
+      const name=h.slice(1).map(x=>DRUMNAME[x[2]]||"golpe").filter((v,i,arr)=>arr.indexOf(v)===i).join(" + ");
+      let status="ok", msg="";
+      if(best===null || Math.abs(best-t0)>0.25){ status="bad"; msg=`no se oye el golpe (${name})`; }
+      else if(best-t0< -0.075){ status="warn"; msg=`te adelantas (${Math.round((t0-best)*1000)} ms)`; }
+      else if(best-t0> 0.075){ status="warn"; msg=`vas tarde (${Math.round((best-t0)*1000)} ms)`; }
+      pts+= status==="ok"?1: status==="warn"?0.5:0;
+      const rank={ok:0,warn:1,bad:2}; if(!per[mn] || rank[status]>rank[per[mn]]) per[mn]=status;
+      if(status!=="ok") fb.push({mn,status,msg}); });
+    notes=hits;
+  } else
   notes.forEach((nt,idx)=>{
     const [s,d,midi,mn]=nt; const qm=M[mn-1].q0; const t0=S.st[mn]+(s-qm)*spq(mn); const dur=d*spq(mn);
     const exp=midi+S.trans;
@@ -476,7 +563,7 @@ function evaluate(){
       // onset: only when note follows a rest or a different pitch
       const prev=notes[idx-1]; const fresh=!prev || prev[2]!==midi || Math.abs((prev[0]+prev[1])-s)>1e-6;
       if(status!=="bad" && fresh){
-        const tol=Math.max(0.07, Math.min(0.14, dur*0.3));
+        const tol=Math.max(0.07, Math.min(0.14, dur*0.3)) + (exp<48? 0.06 : 0); // low notes need longer windows
         const on=win.find(f=>f.rms>thr && f.m!=null && Math.abs((S.oct? ((f.m-exp)%12+18)%12-6 : f.m-exp))<0.8);
         if(on){ const e=on.t-t0; if(e< -tol){ status="warn"; msg=`te adelantas (${Math.round(-e*1000)} ms)`; } else if(e>tol){ status="warn"; msg=`entras tarde (${Math.round(e*1000)} ms)`; } }
       }
@@ -504,7 +591,7 @@ function evaluate(){
     const li=document.createElement("li"); li.className=st; li.innerHTML=`<b>c.${C(mn)}</b> ${msgs}`;
     li.onclick=()=>{ S.from=Math.max(SECTIONS[S.sec].start,mn-1); S.to=Math.min(SECTIONS[S.sec].end,mn+1); refresh(); };
     ul.appendChild(li); });
-  if(!fb.length) ul.innerHTML='<li class="ok">Todo limpio en este intento 👏</li>';
+  if(!fb.length) ul.innerHTML='<li class="ok">Todo limpio en este intento.</li>';
   const key=S.sec+"|"+S.phase; const prev=progress[key];
   if(!prev || score>prev.best || (score===prev.best && S.tempo>prev.tempo)){ progress[key]={best:score,tempo:S.tempo}; store.set("progress",progress); }
   $("status").textContent=`Intento evaluado a ${S.tempo}% de tempo.`;
@@ -525,6 +612,19 @@ async function calibrate(){
   S.latency=Math.max(0,Math.min(400,Math.round(med*1000/10)*10)); $("lat").value=S.latency; $("latLbl").textContent=S.latency+" ms"; store.set("lat",S.latency);
 }
 function alertBox(t){ $("status").textContent=t; }
+async function detectA4(){
+  // listens 3 s to a steady note and works out the reference pitch from how far it is from equal temperament at 440
+  ensureAudio(); const ok=await startMic(); if(!ok){ $("a4Hint").textContent="No se ha podido abrir el micro."; return; }
+  const btn=$("a4Det"); btn.disabled=true; btn.textContent="Escuchando… (3 s)";
+  const devs=[]; const end=AC.currentTime+3;
+  await new Promise(res=>{ (function loop(){ analyser.getFloatTimeDomainData(micBuf); const {rms,f}=detectPitch(micBuf,AC.sampleRate);
+    if(f && rms>0.02){ const m=69+12*Math.log2(f/440); devs.push(m-Math.round(m)); } if(AC.currentTime<end) requestAnimationFrame(loop); else res(); })(); });
+  btn.disabled=false; btn.textContent="Detectar mi afinación";
+  if(devs.length<20){ $("a4Hint").textContent="No he oído una nota clara. Toca más fuerte o más cerca del micro, una nota larga."; return; }
+  devs.sort((x,y)=>x-y); const c=devs[Math.floor(devs.length/2)];
+  setA4(440*Math.pow(2,c/12));
+  $("a4Hint").textContent=`Detectado: La = ${A4} Hz (${c>=0?"+":""}${Math.round(c*100)} cents respecto a 440). Si tu grupo afina a otra frecuencia, elígela en la lista.`;
+}
 
 // ---------- mixer ----------
 function buildMixer(){
